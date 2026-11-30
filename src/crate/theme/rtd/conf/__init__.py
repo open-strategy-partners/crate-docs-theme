@@ -39,6 +39,8 @@ extensions = [
     "sphinx_design",
     "sphinx_design_elements",
     "sphinx_inline_tabs",
+    "sphinx_last_updated_by_git",
+    "sphinx_llms_txt",
     "sphinx_sitemap",
     "sphinx_togglebutton",
     "sphinx.ext.intersphinx",
@@ -99,6 +101,32 @@ sitemap_excludes = [
    "genindex.html",
 ]
 
+# Configure `sphinx-last-updated-by-git`
+#
+# Provides the date of the last commit to each page, used for the
+# `dateModified` property of the page's structured data, and the
+# `article:modified_time` meta tag.
+#
+# Builds from shallow clones, for example on Read the Docs, can't determine
+# the date for pages without a commit inside the clone depth. Those pages
+# don't get a date, and builds that treat warnings as errors still pass.
+# A full clone, for example with `git fetch --unshallow` in the
+# `post_checkout` job of `.readthedocs.yml`, provides the dates for all pages.
+suppress_warnings = [
+    "git.too_shallow",
+    "git.subprocess_error",
+    "git.command_not_found",
+    "git.dependency_not_found",
+    "git.unhandled_files",
+]
+
+# Configure `sphinx-llms-txt`
+#
+# Publishes `llms.txt` and `llms-full.txt` at the root of each documentation
+# project, so AI assistants and agents find a map of its pages. The link
+# template and the summary are filled in at build time, see `setup` below.
+llms_txt_full_size_policy = "warn_skip"
+
 # Configure intersphinx mapping
 #
 # Every CrateDB project is served from docs.cratedb.com as a Read the Docs
@@ -156,7 +184,10 @@ intersphinx_mapping = {
 #   is the critical part and still makes sense when it gets cut off.
 #   -- https://stackoverflow.com/questions/8914476/facebook-open-graph-meta-tags-maximum-content-length
 ogp_site_url = "https://docs.cratedb.com/"
-ogp_description_length = 300
+# The same value sets the length of the meta description, because of
+# `ogp_enable_meta_description`. Search engines show about 155 to 160
+# characters of a meta description.
+ogp_description_length = 155
 ogp_site_name = "CrateDB Documentation"
 ogp_image = "https://docs.cratedb.com/_static/images/cratedb-logo-h630.png"
 ogp_image_alt = False
@@ -298,6 +329,17 @@ def setup(app):
         # render it in `base.html` manually.
         config.html_context["custom_baseurl"] = html_baseurl_real
 
+        # Configure `sphinx-llms-txt`, unless the project configures it.
+        # Link the rendered pages on their canonical URLs, including the
+        # language and version segment of versioned projects.
+        if config["llms_txt_uri_template"] is None:
+            config.llms_txt_uri_template = html_baseurl_real + "{docname}.html"
+        if config["llms_txt_summary"] is None:
+            config.llms_txt_summary = (
+                f"Documentation for {config.project}. CrateDB is a real-time "
+                f"analytics database for operational data."
+            )
+
     # Apply all attributes from `html_context_custom` to `html_context`.
     def apply_html_context_custom(app_inited):
         try:
@@ -329,6 +371,10 @@ def setup(app):
     # Use icons for navigation using Furo
     from crate.theme.rtd.sidebartoc import add_crate_navigation
     app.connect("html-page-context", add_crate_navigation)
+
+    # Schema.org structured data (JSON-LD) for each page
+    from crate.theme.rtd import structured_data
+    structured_data.setup(app)
 
     return {
         "parallel_read_safe": True,

@@ -27,6 +27,8 @@ from crate.theme.rtd.conf import *
 # not be expanded for this project.
 project = u"CrateDB: Guide"
 html_title = project
+# Page titles end with " - CrateDB". The home page keeps the full title.
+html_short_title = "CrateDB"
 
 url_path = "projects/guide"
 html_baseurl = "https://docs.cratedb.com/%s/" % url_path

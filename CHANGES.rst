@@ -5,6 +5,17 @@ CHANGES
 
 Unreleased
 ----------
+- Add Schema.org structured data (JSON-LD) to every page: the Crate.io
+  ``Organization``, with the same ``@id`` as on cratedb.com, a
+  ``TechArticle`` with the page title, meta description, and date of the
+  last commit, and a ``BreadcrumbList`` from the table of contents path
+- Add the ``sphinx-last-updated-by-git`` extension, which provides the date
+  of the last commit to each page
+- Add the ``sphinx-llms-txt`` extension, so each project publishes
+  ``llms.txt`` and ``llms-full.txt``, with links to the canonical page URLs
+- Shorten the meta description to 155 characters (``ogp_description_length``)
+- Use ``html_short_title`` as the page title suffix, and set it to "CrateDB"
+  for the Guide
 
 
 2026/11/18 0.51.2

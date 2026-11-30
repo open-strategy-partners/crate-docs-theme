@@ -75,7 +75,7 @@
       {% elif pagename == master_doc %}
         <title>{{ docstitle|striptags|e }}</title>
       {% else %}
-        <title>{{ title|striptags|e }} - {{ docstitle|striptags|e }}</title>
+        <title>{{ title|striptags|e }} - {{ (shorttitle or docstitle)|striptags|e }}</title>
       {% endif %}
     {%- endblock -%}
 
@@ -110,6 +110,10 @@
     <script src="{{ pathto('_static/bundle/main.js', 1) }}?ver={{ theme_ver }}"></script>
     {#- Custom front matter #}
     {%- block extrahead -%}{%- endblock -%}
+    {#- Schema.org structured data, see `structured_data.py` #}
+    {%- if crate_structured_data %}
+    {{ crate_structured_data }}
+    {%- endif %}
   </head>
   <body>
     {% block body %}

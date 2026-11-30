@@ -69,6 +69,8 @@ setup(
         "sphinx-copybutton>=0.3.1,<1",
         "sphinx-design-elements<0.5",
         "sphinx-inline-tabs",
+        "sphinx-last-updated-by-git<0.4",
+        "sphinx-llms-txt<0.8",
         "sphinx-sitemap<2.10.0",
         "sphinx-togglebutton<1",
         "sphinxext.opengraph>=0.4,<1",
